@@ -68,6 +68,7 @@ def selection():
         if selected_prompt:
             session['selected_prompt_text'] = selected_prompt['prompt']
             chosenprompt = selected_prompt['prompt']
+        # If no prompt is found, fall back to the default prompt
         else:
             chosenprompt = CHOSENPROMPT
     else:
