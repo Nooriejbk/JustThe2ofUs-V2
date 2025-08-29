@@ -1,7 +1,8 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request, session, redirect, url_for
 
 # Create Flask application instance
 app = Flask(__name__)
+app.secret_key = 'your-secret-key-here'  # Required for sessions
 
 PROMPTS = [
     {
@@ -53,9 +54,27 @@ def login():
 def prompt():
     return render_template('prompt.html', prompts=PROMPTS, player1name=PLAYER1NAME, player2name=PLAYER2NAME)
 
-@app.route('/selection')
+@app.route('/selection', methods=['GET', 'POST'])
 def selection():
-    return render_template('selection.html', chosenprompt=CHOSENPROMPT, player1name=PLAYER1NAME, player2name=PLAYER2NAME)
+    if request.method == 'POST':
+        # Get the selected prompt ID from the form
+        selected_prompt_id = int(request.form['prompt_id'])
+        
+        # Store it in the session for later use
+        session['selected_prompt_id'] = selected_prompt_id
+        
+        # Find the prompt text based on the ID
+        selected_prompt = next((p for p in PROMPTS if p['id'] == selected_prompt_id), None)
+        if selected_prompt:
+            session['selected_prompt_text'] = selected_prompt['prompt']
+            chosenprompt = selected_prompt['prompt']
+        else:
+            chosenprompt = CHOSENPROMPT
+    else:
+        # For GET requests, use stored prompt or default
+        chosenprompt = session.get('selected_prompt_text', CHOSENPROMPT)
+    
+    return render_template('selection.html', chosenprompt=chosenprompt, player1name=PLAYER1NAME, player2name=PLAYER2NAME)
 
 @app.route('/sessend')
 def sessend():
@@ -63,7 +82,11 @@ def sessend():
 
 @app.route('/sharing')
 def sharing():
-    return render_template('sharing.html', player1name=PLAYER1NAME, player2name=PLAYER2NAME)
+    # You can now access the stored prompt ID and text
+    selected_prompt_id = session.get('selected_prompt_id')
+    selected_prompt_text = session.get('selected_prompt_text', CHOSENPROMPT)
+    
+    return render_template('sharing.html', player1name=PLAYER1NAME, player2name=PLAYER2NAME, chosenprompt=selected_prompt_text)
 
 @app.route('/waiting')
 def waiting():
