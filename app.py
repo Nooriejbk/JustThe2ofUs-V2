@@ -26,8 +26,12 @@ PROMPTS = [
     },
 ]
 
+CHOSENPROMPT = 'Your all-time favourite song'
+
 PLAYER1NAME = 'ApplestoApples'
 PLAYER2NAME = 'BananasforMonkeys'
+
+
 # Basic route
 @app.route('/')
 def home():
@@ -51,7 +55,7 @@ def prompt():
 
 @app.route('/selection')
 def selection():
-    return render_template('selection.html', player1name=PLAYER1NAME, player2name=PLAYER2NAME)
+    return render_template('selection.html', chosenprompt=CHOSENPROMPT, player1name=PLAYER1NAME, player2name=PLAYER2NAME)
 
 @app.route('/sessend')
 def sessend():

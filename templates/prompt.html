@@ -154,9 +154,9 @@
     <div class="play">
       <div id="gamespace">
         <h2> Pick your first prompt</h2>
-        <form action="/selection">
+        <form action="/selection" method="post">
           <label for="prompts">Select a prompt:</label>
-          <select name="prompts" id="prompts">
+          <select name="prompt_id" id="prompts">
             {% for prompt in prompts %}
             <option value="{{ prompt['id'] }}">{{prompt['prompt']}}</option>
             {% endfor %}
